@@ -26,6 +26,8 @@ function initChoices() {
     const computerPoints = document.querySelector('[data-score="computer"]');
     const newGameButton = document.querySelector(".new-game");
     const [newGameLabel, nextRoundLabel] = newGameButton.children;
+    const rulesButton = document.querySelector(".game-rules");
+    const rulesDialog = document.querySelector(".game-rules-dialog");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let game = createGame();
     let lastRound;
@@ -76,6 +78,7 @@ function initChoices() {
         if (!lastRound || lastRound.matchWinner) startNewGame();
         else showChoices(lastRound.round + 1);
     });
+    rulesButton.addEventListener("click", () => rulesDialog.showModal());
 
     function showNextRoundLabel(show) {
         newGameLabel.setAttribute("aria-hidden", String(show));

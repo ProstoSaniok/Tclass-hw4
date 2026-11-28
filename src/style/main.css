@@ -8,6 +8,7 @@
 @import "game.css";
 @import "counter.css";
 @import "result.css";
+@import "rules.css";
 
 ::selection {
   background-color: rgba(155, 155, 155, 0.3);

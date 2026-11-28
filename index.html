@@ -40,7 +40,7 @@
                         <span>Новая игра</span>
                         <span aria-hidden="true">Следующий раунд</span>
                     </button>
-                    <button class="button game-rules" type="button">Правила игры</button>
+                    <button class="button game-rules" type="button" aria-haspopup="dialog">Правила игры</button>
                 </div>
                 <div class="counter">
                     <div class="counter-label">
@@ -121,6 +121,16 @@
                 </div>
             </div>
         </div>
+
+        <dialog class="game-rules-dialog" aria-labelledby="game-rules-title">
+            <h2 id="game-rules-title">Правила игры</h2>
+            <p>Камень бьёт ножницы, ножницы режут бумагу, бумага накрывает камень.</p>
+            <p>Матч длится пять раундов. За победу в раунде начисляется одно очко. При ничьей раунд засчитывается, а счёт остаётся прежним.</p>
+            <p>Матч выигрывает тот, у кого больше очков. При равном счёте объявляется ничья.</p>
+            <form method="dialog">
+                <button class="button" type="submit" autofocus>Закрыть</button>
+            </form>
+        </dialog>
     </main>
 
     <footer>
