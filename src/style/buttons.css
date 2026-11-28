@@ -2,7 +2,7 @@ a {
     padding: 0;
 }
 
-a.button-footer, a.button, a.game-choice-label {
+a.button-footer, .button, a.game-choice-label {
     color: var(--dark-color);
     text-decoration: none;
     background-color: var(--button-color);
@@ -17,8 +17,31 @@ a.button-footer, a.button, a.game-choice-label {
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-a.button:hover {
+.button {
+    border: 0;
+    font-size: inherit;
+}
+
+.button:hover {
     background-color: var(--dark-accent-color);
+}
+
+.new-game {
+    display: inline-grid;
+}
+
+.new-game > span {
+    grid-area: 1 / 1;
+    transition: opacity var(--screen-transition-duration) ease;
+}
+
+.new-game > span[aria-hidden="true"] {
+    opacity: 0;
+}
+
+.new-game:disabled {
+    background-color: var(--medium-color);
+    cursor: inherit;
 }
 
 a.button-footer {

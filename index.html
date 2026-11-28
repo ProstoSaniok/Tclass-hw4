@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,73 +7,121 @@
 
     <link rel="stylesheet" href="src/style/main.css">
 
-    <script src="./circle.js" defer></script>
-    <script src="./tooltip.js" defer></script>
-    <script src="./script.js" defer></script>
+    <script src="src/js/game/game.js" defer></script>
+    <script src="src/js/ui/circle.js" defer></script>
+    <script src="src/js/ui/game-choices.js" defer></script>
+    <script src="src/js/ui/tooltip.js" defer></script>
+    <script src="src/js/app.js" defer></script>
 </head>
 <body>
-    <h1>Камень ножницы бумага</h1>
-    <div class="game">
-        <div class="game-info">
-            <div class="game-info-panel">
-                <a class="button new-game">Новая игра</a>
-                <a class="button game-rules">Правила игры</a>
-            </div>
-            <div class="counter">
-                <div class="counter-label">
-                    <p>Раунд</p>
+    <!-- SVG-фильтры обрезают блик по контуру иконок и работают при открытии через file://. -->
+    <svg class="choice-icon-filters" width="0" height="0" aria-hidden="true">
+        <defs>
+            <filter id="rock-icon-filter" x="0" y="0" width="100%" height="100%">
+                <feImage href="public/img/icons/choices/rock.svg" result="icon" />
+                <feComposite in="SourceGraphic" in2="icon" operator="in" />
+            </filter>
+            <filter id="scissors-icon-filter" x="0" y="0" width="100%" height="100%">
+                <feImage href="public/img/icons/choices/scissors.svg" result="icon" />
+                <feComposite in="SourceGraphic" in2="icon" operator="in" />
+            </filter>
+            <filter id="paper-icon-filter" x="0" y="0" width="100%" height="100%">
+                <feImage href="public/img/icons/choices/paper.svg" result="icon" />
+                <feComposite in="SourceGraphic" in2="icon" operator="in" />
+            </filter>
+        </defs>
+    </svg>
+    <main class="game-page">
+        <h1>Камень ножницы бумага</h1>
+        <div class="game">
+            <div class="game-info">
+                <div class="game-info-panel">
+                    <button class="button new-game" type="button">
+                        <span>Новая игра</span>
+                        <span aria-hidden="true">Следующий раунд</span>
+                    </button>
+                    <button class="button game-rules" type="button">Правила игры</button>
                 </div>
-                <div class="counter-num">
-                    <p>0</p>
+                <div class="counter">
+                    <div class="counter-label">
+                        <p>Раунд</p>
+                    </div>
+                    <div class="counter-num">
+                        <p data-round-number>1</p>
+                    </div>
+                    <div class="counter-back"></div>
                 </div>
-                <div class="counter-back"></div>
             </div>
-        </div>
-        <div class="game-choices">
-            <div class="game-choice">
-                <a class="game-choice-icon" style="--icon-mask: url('/public/img/icons/choices/rock.svg')">
-                    <img src="public/img/icons/choices/rock.svg" alt="Rock">
-                    <span class="icon-effect"></span>
-                </a>
-                <a class="game-choice-label">Камень</a>
+            <div class="game-choices game-panel">
+                <div class="game-choice" data-choice="rock" role="button" tabindex="0">
+                    <a class="game-choice-icon" style="--icon-filter: url(#rock-icon-filter)">
+                        <img src="public/img/icons/choices/rock.svg" alt="">
+                        <span class="icon-effect"></span>
+                    </a>
+                    <a class="game-choice-label">Камень</a>
+                </div>
+                <div class="game-choice" data-choice="scissors" role="button" tabindex="0">
+                    <a class="game-choice-icon" style="--icon-filter: url(#scissors-icon-filter)">
+                        <img src="public/img/icons/choices/scissors.svg" alt="">
+                        <span class="icon-effect"></span>
+                    </a>
+                    <a class="game-choice-label">Ножницы</a>
+                </div>
+                <div class="game-choice" data-choice="paper" role="button" tabindex="0">
+                    <a class="game-choice-icon" style="--icon-filter: url(#paper-icon-filter)">
+                        <img src="public/img/icons/choices/paper.svg" alt="">
+                        <span class="icon-effect"></span>
+                    </a>
+                    <a class="game-choice-label">Бумага</a>
+                </div>
             </div>
-            <div class="game-choice">
-                <a class="game-choice-icon" style="--icon-mask: url('/public/img/icons/choices/scissors.svg')">
-                    <img src="public/img/icons/choices/scissors.svg" alt="Scissors">
-                    <span class="icon-effect"></span>
-                </a>
-                <a class="game-choice-label">Ножницы</a>
-            </div>
-            <div class="game-choice">
-                <a class="game-choice-icon" style="--icon-mask: url('/public/img/icons/choices/paper.svg')">
-                    <img src="public/img/icons/choices/paper.svg" alt="Paper">
-                    <span class="icon-effect"></span>
-                </a>
-                <a class="game-choice-label">Бумага</a>
-            </div>
-        </div>
 
-        <div class="game-points">
-            <div class="counter-points">
-                <div class="counter-img">
-                    <img class="player-icon has-tooltip" data-tooltip="Игрок" src="public/img/icons/player.svg" alt="Player Logo">
+            <div class="game-result game-panel" aria-live="polite" hidden>
+                <div class="game-result-choice" data-result="player">
+                    <div class="game-result-icon"></div>
+                    <div class="game-result-label">
+                        <img class="game-result-avatar" src="public/img/icons/player.svg" alt="Игрок">
+                        <span class="game-result-name"></span>
+                    </div>
                 </div>
-                <div class="counter-num">
-                    <p>0</p>
+                <div class="game-result-summary">
+                    <p class="round-outcome" tabindex="-1"></p>
                 </div>
-                <div class="counter-back"></div>
+                <div class="game-result-choice" data-result="computer">
+                    <div class="game-result-icon"></div>
+                    <div class="game-result-label">
+                        <img class="game-result-avatar" src="public/img/icons/computer.svg" alt="Компьютер">
+                        <span class="game-result-name"></span>
+                    </div>
+                </div>
             </div>
-            <div class="counter-points">
-                <div class="counter-img" >
-                    <img class="computer-icon has-tooltip" data-tooltip="Компьютер" src="public/img/icons/computer.svg" alt="Computer Logo">
+
+            <div class="match-result game-panel" aria-live="polite" hidden>
+                <p class="match-outcome" tabindex="-1"></p>
+            </div>
+
+            <div class="game-points">
+                <div class="counter-points">
+                    <div class="counter-img">
+                        <img class="player-icon has-tooltip" data-tooltip="Игрок" src="public/img/icons/player.svg" alt="Игрок">
+                    </div>
+                    <div class="counter-num">
+                        <p data-score="player">0</p>
+                    </div>
+                    <div class="counter-back"></div>
                 </div>
-                <div class="counter-num">
-                    <p>0</p>
+                <div class="counter-points">
+                    <div class="counter-img">
+                        <img class="computer-icon has-tooltip" data-tooltip="Компьютер" src="public/img/icons/computer.svg" alt="Компьютер">
+                    </div>
+                    <div class="counter-num">
+                        <p data-score="computer">0</p>
+                    </div>
+                    <div class="counter-back"></div>
                 </div>
-                <div class="counter-back"></div>
             </div>
         </div>
-    </div>
+    </main>
 
     <footer>
         <div class="footer-info">

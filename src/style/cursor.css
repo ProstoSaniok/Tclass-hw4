@@ -2,7 +2,7 @@ body {
     cursor: url("../../public/img/cursors/cursor.svg") 0 0, default;
 }
 
-a, div.game-choices {
+a, .button, div.game-choices {
     cursor: url("../../public/img/cursors/pointer.svg") 12 12, pointer;
 }
 

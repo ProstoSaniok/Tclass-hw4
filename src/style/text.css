@@ -16,7 +16,7 @@ h1 {
     text-align: center;
 }
 
-footer, div.counter, div.counter-points, a.button, a.game-choice-label {
+footer, div.counter, div.counter-points, .button, a.game-choice-label {
     font-family: "TinkoffSans-Medium", sans-serif;
     text-align: center;
 }

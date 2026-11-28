@@ -1,0 +1,72 @@
+.game-result-choice {
+    position: relative;
+    border-radius: 0 0 var(--control-border) var(--control-border);
+    overflow: hidden;
+}
+
+.game-result-choice[data-result="computer"] {
+    grid-column: 3;
+}
+
+.game-result-label {
+    --name-inset: clamp(6px, 2.083vw, 40px);
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-inline: 38% var(--name-inset);
+    border-radius: var(--container-border);
+    background-color: var(--medium-color);
+    font-family: "TinkoffSans-Medium", sans-serif;
+    font-size: clamp(15px, 2.344vw, 35px);
+}
+
+.game-result-avatar {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 2.75%;
+    width: min(33.6%, 146px);
+}
+
+[data-result="computer"] .game-result-label {
+    justify-content: flex-start;
+    padding-inline: var(--name-inset) 38%;
+}
+
+[data-result="computer"] .game-result-avatar {
+    inset-inline: auto 2.75%;
+}
+
+.game-result-summary {
+    grid-area: 1 / 2;
+    align-self: center;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    overflow-wrap: anywhere;
+    font-family: "TinkoffSans-Medium", sans-serif;
+    font-size: clamp(18px, 3.2vw, 38px);
+}
+
+.match-result {
+    place-items: center;
+    text-align: center;
+}
+
+.match-outcome {
+    font-family: "TinkoffSans-Bold", sans-serif;
+    font-size: clamp(32px, 6vw, 72px);
+    text-wrap: balance;
+}
+
+@media (max-width: 760px) {
+    .game-result-choice .game-result-label {
+        justify-content: center;
+        padding-inline: 4px;
+        font-size: clamp(14px, 3vw, 25px);
+    }
+
+    .game-result-avatar {
+        inset-block-end: var(--control-height);
+    }
+}
