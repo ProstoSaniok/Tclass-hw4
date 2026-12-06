@@ -13,10 +13,13 @@ function initChoices() {
     };
     const matchResultDelay = 1500;
     const computerThinkingDuration = 2000;
+    const roundOutcomeStartFontSize = 50;
 
     const choices = Array.from(document.querySelectorAll(".game-choice"));
     const choicePanel = document.querySelector(".game-choices");
     const result = document.querySelector(".game-result");
+    const gameArea = result.closest(".game");
+    const drawLayer = gameArea.querySelector(".game-draw");
     const resultPlayer = result.querySelector('[data-result="player"]');
     const resultComputer = result.querySelector('[data-result="computer"]');
     const computerIcon = resultComputer.querySelector(".game-result-icon");
@@ -39,6 +42,14 @@ function initChoices() {
     let game = createGame();
     let lastRound;
     let isChoosing = false;
+
+    const matchDrawBounds = new Map();
+    const matchDrawSigns = Array.from({ length: 8 }, () => {
+        const sign = document.createElement("span");
+        sign.className = "game-draw-match";
+        return sign;
+    });
+    drawLayer.append(...matchDrawSigns);
 
     choices.forEach(choice => {
         choice.addEventListener("keydown", event => {
@@ -79,6 +90,12 @@ function initChoices() {
 
             updateScore(lastRound.playerScore, lastRound.computerScore);
             roundOutcome.textContent = outcomeMessages[lastRound.roundWinner];
+            const gameBottom = gameArea.getBoundingClientRect().bottom;
+            const outcomeTop = roundOutcome.getBoundingClientRect().top;
+            const outcomeFontSize = Number.parseFloat(getComputedStyle(roundOutcome).fontSize);
+            roundOutcome.style.setProperty("--outcome-start-y", `${gameBottom - outcomeTop + 1}px`);
+            roundOutcome.style.setProperty("--outcome-start-scale", String(roundOutcomeStartFontSize / outcomeFontSize));
+            gameArea.dataset.roundWinner = lastRound.roundWinner;
 
             const matchFinished = lastRound.matchWinner !== null;
             showNextRoundLabel(!matchFinished);
@@ -101,6 +118,15 @@ function initChoices() {
         else showChoices(lastRound.round + 1);
     });
     rulesButton.addEventListener("click", () => rulesDialog.showModal());
+    drawLayer.addEventListener("animationiteration", event => {
+        if (gameArea.dataset.matchWinner === "draw"
+            && event.animationName === "draw-equal-sign" && event.pseudoElement === "::before") {
+            positionMatchDrawSign(event.target);
+        }
+    });
+    window.addEventListener("resize", () => {
+        if (gameArea.dataset.matchWinner === "draw") layoutMatchDrawSigns();
+    });
 
     function showNextRoundLabel(show) {
         newGameLabel.setAttribute("aria-hidden", String(show));
@@ -129,6 +155,7 @@ function initChoices() {
     }
 
     async function showMatchResult(winner) {
+        delete gameArea.dataset.roundWinner;
         result.classList.add("is-leaving");
         hidePanel(result);
         await Promise.allSettled(result.getAnimations().map(animation => animation.finished));
@@ -138,7 +165,66 @@ function initChoices() {
             || document.activeElement === document.body;
         matchOutcome.textContent = matchMessages[winner];
         showPanel(matchResult);
+        const startScale = 1.35;
+        const gameLeft = gameArea.getBoundingClientRect().left;
+        const { right, width } = matchOutcome.getBoundingClientRect();
+        const scaledRight = right + (startScale - 1) * width / 2;
+        matchResult.style.setProperty("--match-outcome-start-x", `${gameLeft - scaledRight - 1}px`);
+        matchResult.style.setProperty("--match-outcome-start-scale", String(startScale));
+        if (winner === "draw") {
+            matchDrawSigns.forEach((sign, index) => {
+                const delay = index * 125 + Math.round(Math.random() * 100);
+                const duration = 1700 + Math.round(Math.random() * 850);
+                sign.style.setProperty("--draw-delay", `${delay}ms`);
+                sign.style.setProperty("--draw-duration", `${duration}ms`);
+            });
+            layoutMatchDrawSigns();
+        }
+        gameArea.dataset.matchWinner = winner;
         if (moveFocus) matchOutcome.focus({ preventScroll: true });
+    }
+
+    function layoutMatchDrawSigns() {
+        matchDrawBounds.clear();
+        matchDrawSigns.forEach(positionMatchDrawSign);
+    }
+
+    function positionMatchDrawSign(sign) {
+        const area = gameArea.getBoundingClientRect();
+        const baseWidth = Number.parseFloat(getComputedStyle(drawLayer).getPropertyValue("--match-draw-width"));
+        const scale = 0.8 + Math.random() * 0.5;
+        const width = baseWidth * scale;
+        const height = width * 3 / 8;
+        const gap = 10;
+        const availableWidth = area.width - width - 2 * gap;
+        const availableBandHeight = area.height * 0.19 - height;
+        const otherBounds = Array.from(matchDrawBounds)
+            .filter(([other]) => other !== sign)
+            .map(([, bounds]) => bounds);
+
+        if (availableWidth >= 0 && availableBandHeight >= 0) {
+            for (let attempt = 0; attempt < 24; attempt++) {
+                const left = gap + Math.random() * availableWidth;
+                const bandTop = area.height * (Math.random() < 0.5 ? 0.2 : 0.61);
+                const top = bandTop + Math.random() * availableBandHeight;
+                const right = left + width;
+                const bottom = top + height;
+                const overlaps = otherBounds.some(bounds =>
+                    left < bounds.right + gap && right + gap > bounds.left
+                    && top < bounds.bottom + gap && bottom + gap > bounds.top
+                );
+                if (overlaps) continue;
+
+                matchDrawBounds.set(sign, { left, top, right, bottom });
+                sign.style.setProperty("--draw-x", `${left + width / 2}px`);
+                sign.style.setProperty("--draw-y", `${top + height / 2}px`);
+                sign.style.setProperty("--draw-scale", String(scale));
+                sign.style.visibility = "visible";
+                return;
+            }
+        }
+
+        if (!matchDrawBounds.has(sign)) sign.style.visibility = "hidden";
     }
 
     async function animateChoice(choice, event) {
@@ -197,6 +283,9 @@ function initChoices() {
     }
 
     function showChoices(round) {
+        delete gameArea.dataset.roundWinner;
+        delete gameArea.dataset.matchWinner;
+        matchDrawBounds.clear();
         choices.forEach(choice => {
             choice.classList.remove("is-lowered", "is-selected");
         });

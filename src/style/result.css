@@ -1,3 +1,9 @@
+@property --match-enter-progress {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+}
+
 .game-choice.is-selected, .game-result-choice {
     position: relative;
     border-radius: 0 0 var(--control-border) var(--control-border);
@@ -93,10 +99,15 @@
     text-align: center;
     overflow-wrap: anywhere;
     font-family: "TinkoffSans-Medium", sans-serif;
-    font-size: clamp(18px, 3.2vw, 38px);
+    font-size: clamp(18px, 3.2vw, 32px);
+}
+
+.round-outcome {
+    transform-origin: center top;
 }
 
 .match-result {
+    position: relative;
     place-items: center;
     text-align: center;
 }
@@ -105,6 +116,36 @@
     font-family: "TinkoffSans-Bold", sans-serif;
     font-size: clamp(32px, 6vw, 72px);
     text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .game[data-round-winner] .round-outcome {
+        animation: round-outcome-enter 500ms ease;
+    }
+
+    .game[data-match-winner] .match-result {
+        --match-enter-remaining: calc(1 - var(--match-enter-progress));
+        --match-outcome-x: calc(var(--match-outcome-start-x) * var(--match-enter-remaining));
+
+        animation: match-outcome-enter 500ms ease;
+    }
+
+    .game[data-match-winner] .match-outcome {
+        transform: translateX(var(--match-outcome-x))
+            scale(calc(1 + (var(--match-outcome-start-scale) - 1) * var(--match-enter-remaining)));
+    }
+}
+
+@keyframes round-outcome-enter {
+    from {
+        transform: translateY(var(--outcome-start-y)) scale(var(--outcome-start-scale));
+    }
+    to { transform: translateY(0) scale(1); }
+}
+
+@keyframes match-outcome-enter {
+    from { --match-enter-progress: 0; }
+    to { --match-enter-progress: 1; }
 }
 
 @media (max-width: 760px) {

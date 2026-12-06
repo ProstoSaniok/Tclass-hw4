@@ -1,5 +1,31 @@
+@property --victory-ray-spread {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --victory-ray-scale {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
+@property --victory-ray-rotation {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --match-draw-width {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 36px;
+}
+
 div.game {
     display: grid;
+    position: relative;
+    isolation: isolate;
     grid-template-rows: auto minmax(0, 1fr) auto;
     overflow: hidden;
     min-height: 0;
@@ -12,6 +38,212 @@ div.game {
 
     border-radius: var(--container-border);
     padding: var(--container-padding);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    div.game[data-round-winner="player"]::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+
+        --ray-center: calc(clamp(0deg, var(--victory-ray-spread), 7deg) * var(--victory-ray-scale));
+        --ray-inner: calc(clamp(0deg, var(--victory-ray-spread) - 2deg, 6deg) * var(--victory-ray-scale));
+        --ray-middle: calc(clamp(0deg, var(--victory-ray-spread) - 4deg, 5deg) * var(--victory-ray-scale));
+        --ray-outer: calc(clamp(0deg, var(--victory-ray-spread) - 6deg, 4.5deg) * var(--victory-ray-scale));
+        --ray-edge: calc(clamp(0deg, var(--victory-ray-spread) - 8deg, 4deg) * var(--victory-ray-scale));
+
+        background: conic-gradient(
+            from -90deg at 50% 100%,
+            transparent 0deg calc(18deg - var(--ray-edge)),
+            var(--accent-color) calc(18deg - var(--ray-edge)) calc(18deg + var(--ray-edge)),
+            transparent calc(18deg + var(--ray-edge)) calc(36deg - var(--ray-outer)),
+            var(--accent-color) calc(36deg - var(--ray-outer)) calc(36deg + var(--ray-outer)),
+            transparent calc(36deg + var(--ray-outer)) calc(54deg - var(--ray-middle)),
+            var(--accent-color) calc(54deg - var(--ray-middle)) calc(54deg + var(--ray-middle)),
+            transparent calc(54deg + var(--ray-middle)) calc(72deg - var(--ray-inner)),
+            var(--accent-color) calc(72deg - var(--ray-inner)) calc(72deg + var(--ray-inner)),
+            transparent calc(72deg + var(--ray-inner)) calc(90deg - var(--ray-center)),
+            var(--accent-color) calc(90deg - var(--ray-center)) calc(90deg + var(--ray-center)),
+            transparent calc(90deg + var(--ray-center)) calc(108deg - var(--ray-inner)),
+            var(--accent-color) calc(108deg - var(--ray-inner)) calc(108deg + var(--ray-inner)),
+            transparent calc(108deg + var(--ray-inner)) calc(126deg - var(--ray-middle)),
+            var(--accent-color) calc(126deg - var(--ray-middle)) calc(126deg + var(--ray-middle)),
+            transparent calc(126deg + var(--ray-middle)) calc(144deg - var(--ray-outer)),
+            var(--accent-color) calc(144deg - var(--ray-outer)) calc(144deg + var(--ray-outer)),
+            transparent calc(144deg + var(--ray-outer)) calc(162deg - var(--ray-edge)),
+            var(--accent-color) calc(162deg - var(--ray-edge)) calc(162deg + var(--ray-edge)),
+            transparent calc(162deg + var(--ray-edge)) 360deg
+        );
+        animation: round-victory-rays 1400ms ease-in-out;
+    }
+
+    div.game[data-match-winner="player"] .match-result::before {
+        content: "";
+        position: absolute;
+        inset: -100%;
+        z-index: -1;
+        pointer-events: none;
+        background: repeating-conic-gradient(
+            from var(--victory-ray-rotation) at 50% 50%,
+            var(--accent-color) 0deg 10deg,
+            transparent 10deg 30deg
+        );
+        transform: translateX(var(--match-outcome-x));
+        clip-path: circle(calc(75% * var(--match-enter-progress)) at 50% 50%);
+        animation: match-victory-rays 18s linear infinite;
+    }
+}
+
+@keyframes round-victory-rays {
+    0% {
+        --victory-ray-spread: 0deg;
+        --victory-ray-scale: 1;
+    }
+    42% { --victory-ray-spread: 12deg; }
+    58% { --victory-ray-scale: 1; }
+    100% {
+        --victory-ray-spread: 12deg;
+        --victory-ray-scale: 0;
+    }
+}
+
+@keyframes match-victory-rays {
+    from { --victory-ray-rotation: 0deg; }
+    to { --victory-ray-rotation: 360deg; }
+}
+
+.game-rain, .game-draw {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.game-draw {
+    --match-draw-width: clamp(36px, 5.2vw, 75px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    div.game:is([data-round-winner="computer"], [data-match-winner="computer"]) .game-rain,
+    div.game:is([data-round-winner="draw"], [data-match-winner="draw"]) .game-draw {
+        display: block;
+    }
+
+    .game-rain > span {
+        --drop-width: clamp(12px, 1.8vw, 26px);
+
+        position: absolute;
+        inset-block: 0;
+        left: var(--drop-x);
+        width: var(--drop-width);
+        background: url("../../public/img/icons/drop.svg") top center / 100% auto no-repeat;
+        animation: rain-drop var(--drop-duration, 810ms) linear var(--drop-delay) both;
+    }
+
+    .game-rain > span:nth-child(3n + 1) {
+        --drop-width: clamp(9px, 1.3vw, 19px);
+    }
+
+    .game-rain > span:nth-child(3n + 2) {
+        --drop-width: clamp(14px, 2.2vw, 32px);
+    }
+
+    .game-rain > span:nth-child(6n + 1) {
+        --drop-duration: 370ms;
+    }
+
+    .game-rain > span:nth-child(6n + 2) {
+        --drop-duration: 960ms;
+    }
+
+    .game-rain > span:nth-child(6n + 3) {
+        --drop-duration: 610ms;
+    }
+
+    .game-rain > span:nth-child(6n + 4) {
+        --drop-duration: 1150ms;
+    }
+
+    .game-rain > span:nth-child(6n + 5) {
+        --drop-duration: 520ms;
+    }
+
+    div.game[data-match-winner="computer"] .game-rain > span {
+        animation-iteration-count: infinite;
+    }
+
+    .game-draw > span {
+        --draw-width: clamp(50px, 7vw, 94px);
+        --draw-stroke: calc(var(--draw-width) / 8);
+
+        display: none;
+        position: absolute;
+        top: var(--draw-y, 64%);
+        left: var(--draw-x, 50%);
+    }
+
+    div.game[data-round-winner="draw"] .game-draw-round,
+    div.game[data-match-winner="draw"] .game-draw-match {
+        display: block;
+    }
+
+    .game-draw > .game-draw-match {
+        --draw-width: calc(var(--match-draw-width) * var(--draw-scale, 1));
+        --draw-repetitions: infinite;
+    }
+
+    .game-draw > span::before, .game-draw > span::after {
+        content: "";
+        position: absolute;
+        top: var(--draw-shift);
+        translate: 0 -50%;
+        border-radius: 999px;
+        background-color: var(--medium-dark-color);
+        animation: draw-equal-sign var(--draw-duration, 1400ms) ease-in-out
+            var(--draw-delay, 0ms) var(--draw-repetitions, 1) both;
+    }
+
+    .game-draw > span::before {
+        --draw-shift: calc(-1 * var(--draw-stroke));
+    }
+
+    .game-draw > span::after {
+        --draw-shift: var(--draw-stroke);
+    }
+}
+
+@keyframes rain-drop {
+    from { transform: translate(-50%, calc(-1.5 * var(--drop-width))); }
+    to { transform: translate(-50%, 100%); }
+}
+
+@keyframes draw-equal-sign {
+    0% {
+        left: calc(-0.5 * var(--draw-width));
+        width: 0;
+        height: 0;
+    }
+    12% {
+        width: var(--draw-stroke);
+        height: var(--draw-stroke);
+    }
+    38%, 62% {
+        left: calc(-0.5 * var(--draw-width));
+        width: var(--draw-width);
+    }
+    88% {
+        left: calc(0.5 * var(--draw-width) - var(--draw-stroke));
+        width: var(--draw-stroke);
+        height: var(--draw-stroke);
+    }
+    100% {
+        left: calc(0.5 * var(--draw-width));
+        width: 0;
+        height: 0;
+    }
 }
 
 div.game-info, div.game-points, div.game-info-panel {
@@ -65,7 +297,7 @@ div.game-choices, div.game-result {
 }
 
 @starting-style {
-    .game-panel:not(.game-result, [hidden]) {
+    .game-panel:not(.game-result, .match-result, [hidden]) {
         opacity: 0;
         translate: 0 12px;
     }
