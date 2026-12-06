@@ -17,6 +17,12 @@
     --screen-transition-duration: 240ms;
 }
 
+@media (max-width: 760px) {
+    :root {
+        --container-padding: 12px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     :root {
         --screen-transition-duration: 0s;

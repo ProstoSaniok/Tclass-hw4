@@ -180,7 +180,6 @@ a.game-choice-label.is-rippling::before {
 
 @media (max-width: 760px) {
     div.game {
-        --container-padding: 12px;
         --control-height: 48px;
         --control-border: 24px;
     }

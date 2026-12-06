@@ -1,9 +1,11 @@
 .game-rules-dialog {
+    --rules-spacing: calc(var(--container-padding) + 4px);
+
     box-sizing: border-box;
     width: min(560px, calc(100% - 24px));
     max-height: calc(100% - 24px);
     margin: auto;
-    padding: clamp(20px, 5vw, 40px);
+    padding: var(--rules-spacing);
     border: 0;
     border-radius: var(--container-border);
     background-color: var(--light-color);
@@ -46,14 +48,59 @@
     }
 }
 
-.game-rules-dialog h2 {
+.game-rules-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rules-spacing);
+}
+
+.game-rules-header h2 {
+    display: grid;
+    align-items: center;
+    min-height: var(--control-height);
+    padding-inline: var(--control-padding);
+    border-radius: var(--container-border);
+    background-color: var(--medium-color);
     font-family: "TinkoffSans-Bold", sans-serif;
+    text-align: center;
 }
 
 .game-rules-dialog p {
-    margin-top: 12px;
+    margin-block-start: var(--rules-spacing);
 }
 
-.game-rules-dialog form {
-    margin-top: 20px;
+.game-rules-close {
+    --button-color: var(--medium-color);
+
+    display: grid;
+    place-items: center;
+    width: var(--control-height);
+    padding: 0;
+}
+
+.game-rules-close:hover {
+    background-color: var(--medium-dark-color);
+}
+
+.game-rules-close::before,
+.game-rules-close::after {
+    content: "";
+    grid-area: 1 / 1;
+    width: 24px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: currentColor;
+    rotate: 45deg;
+}
+
+.game-rules-close::after {
+    rotate: -45deg;
+}
+
+@media (max-width: 760px) {
+    .game-rules-dialog {
+        --control-height: 48px;
+        --control-padding: var(--container-padding);
+    }
 }
