@@ -56,12 +56,16 @@ div.game-choices, div.game-result {
     translate: 0 -12px;
 }
 
+.game-choices[hidden] {
+    transition: none;
+}
+
 .game-result.is-leaving[hidden] {
     translate: 0 -40px;
 }
 
 @starting-style {
-    .game-panel:not([hidden]) {
+    .game-panel:not(.game-result, [hidden]) {
         opacity: 0;
         translate: 0 12px;
     }
