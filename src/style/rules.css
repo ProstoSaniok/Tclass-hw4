@@ -1,106 +1,16 @@
-.game-rules-dialog {
-    --rules-spacing: calc(var(--container-padding) + 4px);
-
-    box-sizing: border-box;
-    width: min(560px, calc(100% - 24px));
-    max-height: calc(100% - 24px);
-    margin: auto;
-    padding: var(--rules-spacing);
-    border: 0;
-    border-radius: var(--container-border);
-    background-color: var(--light-color);
-    color: var(--text-color);
-    font-size: clamp(16px, 3vw, 20px);
-    opacity: 0;
-    translate: 0 12px;
-    transition:
-        opacity var(--screen-transition-duration) ease,
-        translate var(--screen-transition-duration) ease,
-        display var(--screen-transition-duration) allow-discrete,
-        overlay var(--screen-transition-duration) allow-discrete;
-}
-
-.game-rules-dialog[open] {
-    opacity: 1;
-    translate: none;
-}
-
-.game-rules-dialog::backdrop {
-    background-color: rgb(0 0 0 / 0%);
-    transition:
-        background-color var(--screen-transition-duration) ease,
-        display var(--screen-transition-duration) allow-discrete,
-        overlay var(--screen-transition-duration) allow-discrete;
-}
-
-.game-rules-dialog[open]::backdrop {
-    background-color: rgb(0 0 0 / 40%);
-}
-
-@starting-style {
-    .game-rules-dialog[open] {
-        opacity: 0;
-        translate: 0 12px;
-    }
-
-    .game-rules-dialog[open]::backdrop {
-        background-color: rgb(0 0 0 / 0%);
-    }
-}
-
-.game-rules-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--rules-spacing);
-}
-
-.game-rules-header h2 {
+.game-rules-screen {
     display: grid;
-    align-items: center;
-    min-height: var(--control-height);
-    padding-inline: var(--control-padding);
-    border-radius: var(--container-border);
-    background-color: var(--medium-color);
+    grid-template-columns: minmax(0, 740px);
+    justify-content: center;
+    align-content: safe center;
+    gap: clamp(16px, 2vw, 24px);
+    margin-top: calc(var(--control-height) + var(--container-padding));
+    overflow-y: auto;
+    font-size: clamp(17px, 2vw, 24px);
+    line-height: 1.4;
+}
+
+.game-rules-screen h2 {
     font-family: "TinkoffSans-Bold", sans-serif;
-    text-align: center;
-}
-
-.game-rules-dialog p {
-    margin-block-start: var(--rules-spacing);
-}
-
-.game-rules-close {
-    --button-color: var(--medium-color);
-
-    display: grid;
-    place-items: center;
-    width: var(--control-height);
-    padding: 0;
-}
-
-.game-rules-close:hover {
-    background-color: var(--medium-dark-color);
-}
-
-.game-rules-close::before,
-.game-rules-close::after {
-    content: "";
-    grid-area: 1 / 1;
-    width: 24px;
-    height: 2px;
-    border-radius: 2px;
-    background-color: currentColor;
-    rotate: 45deg;
-}
-
-.game-rules-close::after {
-    rotate: -45deg;
-}
-
-@media (max-width: 760px) {
-    .game-rules-dialog {
-        --control-height: 48px;
-        --control-padding: var(--container-padding);
-    }
+    font-size: clamp(26px, 4vw, 44px);
 }

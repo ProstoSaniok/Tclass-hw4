@@ -23,25 +23,42 @@
 }
 
 div.game {
+    --game-height: 660px;
+
     display: grid;
     position: relative;
     isolation: isolate;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    overflow: hidden;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    overflow: clip;
     min-height: 0;
     width: auto;
-    height: 660px;
+    height: var(--game-height);
     flex-shrink: 0;
     box-sizing: border-box;
 
     background-color: var(--light-color);
 
     border-radius: var(--container-border);
+}
+
+.game-content, .game-rules-screen {
+    grid-area: 1 / 1;
     padding: var(--container-padding);
 }
 
+.game-content[inert], .game-rules-screen[inert] {
+    visibility: hidden;
+}
+
+.game-content {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-    div.game[data-round-winner="player"]::before {
+    div.game[data-round-winner="player"] .game-results::before {
         content: "";
         position: absolute;
         inset: 0;
@@ -246,23 +263,26 @@ div.game {
     }
 }
 
-div.game-info, div.game-points, div.game-info-panel {
+div.game-points, div.game-info-panel {
     display: flex;
     align-items: center;
-}
-
-div.game-info {
-    grid-row: 1;
-    justify-content: space-between;
+    gap: 20px;
+    z-index: 1;
 }
 
 div.game-info-panel {
-    gap: 20px;
+    grid-area: 1 / 1;
+    place-self: start;
+    margin: var(--container-padding);
+}
+
+.game-content > .counter {
+    grid-area: 1 / 1;
+    justify-self: end;
 }
 
 div.game-points {
-    grid-row: 3;
-    gap: 20px;
+    grid-area: 3 / 1;
 }
 
 .game-panel {
@@ -273,6 +293,17 @@ div.game-points {
         opacity var(--screen-transition-duration) ease,
         translate var(--screen-transition-duration) ease,
         display var(--screen-transition-duration) allow-discrete;
+}
+
+.game-results {
+    position: relative;
+    z-index: -1;
+    display: grid;
+    grid-area: 1 / 1 / -1 / 2;
+    grid-template-rows: subgrid;
+    margin: calc(-1 * var(--container-padding));
+    padding: var(--container-padding);
+    overflow: clip;
 }
 
 div.game-choices, div.game-result {
@@ -420,25 +451,21 @@ a.game-choice-label.is-rippling::before {
         --control-border: 24px;
     }
 
-    div.game-info {
-        flex-wrap: wrap;
-    }
-
-    div.game-info, div.game-info-panel, div.game-points,
+    div.game-info-panel, div.game-points,
     div.game-choices, div.game-result {
         gap: 12px;
     }
 
-    .game-info .button {
+    .game-info-panel .button {
         padding-inline: 12px;
         font-size: 16px;
     }
 
-    .game-info div.counter-label, .game-points div.counter-img {
+    .game-content div.counter-label, .game-points div.counter-img {
         width: 60px;
     }
 
-    .game-info .counter, .game-points .counter-points {
+    .game-content .counter, .game-points .counter-points {
         font-size: 16px;
     }
 
@@ -449,6 +476,19 @@ a.game-choice-label.is-rippling::before {
     a.game-choice-label {
         padding-inline: 4px;
         font-size: clamp(14px, 3vw, 25px);
+    }
+}
+
+@media (max-width: 460px), (761px <= width <= 1020px) {
+    .game-content > .counter {
+        justify-self: start;
+        margin-top: calc(var(--control-height) + 12px);
+    }
+}
+
+@media (max-width: 350px), (761px <= width <= 800px) {
+    .game-info-panel .button {
+        padding-inline: 2vw;
     }
 }
 

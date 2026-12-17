@@ -34,47 +34,16 @@
     <main class="game-page">
         <h1>Камень ножницы бумага</h1>
         <div class="game">
-            <div class="game-rain" aria-hidden="true">
-                <span style="--drop-x: 2.5%; --drop-delay: 103ms"></span>
-                <span style="--drop-x: 6%; --drop-delay: 240ms"></span>
-                <span style="--drop-x: 9.5%; --drop-delay: 46ms"></span>
-                <span style="--drop-x: 13%; --drop-delay: 183ms"></span>
-                <span style="--drop-x: 16.5%; --drop-delay: 320ms"></span>
-                <span style="--drop-x: 20%; --drop-delay: 126ms"></span>
-                <span style="--drop-x: 23.5%; --drop-delay: 263ms"></span>
-                <span style="--drop-x: 27%; --drop-delay: 69ms"></span>
-                <span style="--drop-x: 30.5%; --drop-delay: 206ms"></span>
-                <span style="--drop-x: 34%; --drop-delay: 12ms"></span>
-                <span style="--drop-x: 37.5%; --drop-delay: 149ms"></span>
-                <span style="--drop-x: 41%; --drop-delay: 286ms"></span>
-                <span style="--drop-x: 44.5%; --drop-delay: 92ms"></span>
-                <span style="--drop-x: 48%; --drop-delay: 229ms"></span>
-                <span style="--drop-x: 51.5%; --drop-delay: 35ms"></span>
-                <span style="--drop-x: 55%; --drop-delay: 172ms"></span>
-                <span style="--drop-x: 58.5%; --drop-delay: 309ms"></span>
-                <span style="--drop-x: 62%; --drop-delay: 115ms"></span>
-                <span style="--drop-x: 65.5%; --drop-delay: 252ms"></span>
-                <span style="--drop-x: 69%; --drop-delay: 58ms"></span>
-                <span style="--drop-x: 72.5%; --drop-delay: 195ms"></span>
-                <span style="--drop-x: 76%; --drop-delay: 1ms"></span>
-                <span style="--drop-x: 79.5%; --drop-delay: 138ms"></span>
-                <span style="--drop-x: 83%; --drop-delay: 275ms"></span>
-                <span style="--drop-x: 86.5%; --drop-delay: 81ms"></span>
-                <span style="--drop-x: 90%; --drop-delay: 218ms"></span>
-                <span style="--drop-x: 93.5%; --drop-delay: 24ms"></span>
-                <span style="--drop-x: 97%; --drop-delay: 161ms"></span>
+            <div class="game-info-panel">
+                <button class="button new-game" type="button">
+                    <span>Новая игра</span>
+                    <span aria-hidden="true">Следующий раунд</span>
+                    <span aria-hidden="true">Обратно к игре</span>
+                </button>
+                <button class="button game-rules" type="button" aria-controls="game-rules" aria-expanded="false">Правила игры</button>
             </div>
-            <div class="game-draw" aria-hidden="true">
-                <span class="game-draw-round"></span>
-            </div>
-            <div class="game-info">
-                <div class="game-info-panel">
-                    <button class="button new-game" type="button">
-                        <span>Новая игра</span>
-                        <span aria-hidden="true">Следующий раунд</span>
-                    </button>
-                    <button class="button game-rules" type="button" aria-haspopup="dialog">Правила игры</button>
-                </div>
+
+            <div class="game-content">
                 <div class="counter">
                     <div class="counter-label">
                         <p>Раунд</p>
@@ -84,96 +53,127 @@
                     </div>
                     <div class="counter-back"></div>
                 </div>
-            </div>
-            <div class="game-choices game-panel">
-                <div class="game-choice" data-choice="rock" role="button" tabindex="0">
-                    <a class="game-choice-icon" style="--icon-filter: url(#rock-icon-filter)">
-                        <img src="public/img/icons/choices/rock.svg" alt="">
-                        <span class="icon-effect"></span>
-                    </a>
-                    <a class="game-choice-label">Камень</a>
-                </div>
-                <div class="game-choice" data-choice="scissors" role="button" tabindex="0">
-                    <a class="game-choice-icon" style="--icon-filter: url(#scissors-icon-filter)">
-                        <img src="public/img/icons/choices/scissors.svg" alt="">
-                        <span class="icon-effect"></span>
-                    </a>
-                    <a class="game-choice-label">Ножницы</a>
-                </div>
-                <div class="game-choice" data-choice="paper" role="button" tabindex="0">
-                    <a class="game-choice-icon" style="--icon-filter: url(#paper-icon-filter)">
-                        <img src="public/img/icons/choices/paper.svg" alt="">
-                        <span class="icon-effect"></span>
-                    </a>
-                    <a class="game-choice-label">Бумага</a>
-                </div>
-            </div>
-
-            <div class="game-result game-panel" aria-live="polite" hidden>
-                <div class="game-result-choice" data-result="player">
-                    <div class="game-result-icon"></div>
-                    <div class="game-result-label">
-                        <img class="game-result-avatar" src="public/img/icons/player.svg" alt="Игрок">
-                        <span class="game-result-name"></span>
+                <div class="game-choices game-panel">
+                    <div class="game-choice" data-choice="rock" role="button" tabindex="0">
+                        <a class="game-choice-icon" style="--icon-filter: url(#rock-icon-filter)">
+                            <img src="public/img/icons/choices/rock.svg" alt="">
+                            <span class="icon-effect"></span>
+                        </a>
+                        <a class="game-choice-label">Камень</a>
+                    </div>
+                    <div class="game-choice" data-choice="scissors" role="button" tabindex="0">
+                        <a class="game-choice-icon" style="--icon-filter: url(#scissors-icon-filter)">
+                            <img src="public/img/icons/choices/scissors.svg" alt="">
+                            <span class="icon-effect"></span>
+                        </a>
+                        <a class="game-choice-label">Ножницы</a>
+                    </div>
+                    <div class="game-choice" data-choice="paper" role="button" tabindex="0">
+                        <a class="game-choice-icon" style="--icon-filter: url(#paper-icon-filter)">
+                            <img src="public/img/icons/choices/paper.svg" alt="">
+                            <span class="icon-effect"></span>
+                        </a>
+                        <a class="game-choice-label">Бумага</a>
                     </div>
                 </div>
-                <div class="game-result-summary">
-                    <p class="round-outcome" tabindex="-1"></p>
-                </div>
-                <div class="game-result-choice" data-result="computer">
-                    <div class="game-result-icon">
-                        <div class="game-result-thinking" role="img" aria-label="Компьютер думает">
-                            <span></span>
-                            <span></span>
-                            <span></span>
+
+                <div class="game-results">
+                    <div class="game-rain" aria-hidden="true">
+                        <span style="--drop-x: 2.5%; --drop-delay: 103ms"></span>
+                        <span style="--drop-x: 6%; --drop-delay: 240ms"></span>
+                        <span style="--drop-x: 9.5%; --drop-delay: 46ms"></span>
+                        <span style="--drop-x: 13%; --drop-delay: 183ms"></span>
+                        <span style="--drop-x: 16.5%; --drop-delay: 320ms"></span>
+                        <span style="--drop-x: 20%; --drop-delay: 126ms"></span>
+                        <span style="--drop-x: 23.5%; --drop-delay: 263ms"></span>
+                        <span style="--drop-x: 27%; --drop-delay: 69ms"></span>
+                        <span style="--drop-x: 30.5%; --drop-delay: 206ms"></span>
+                        <span style="--drop-x: 34%; --drop-delay: 12ms"></span>
+                        <span style="--drop-x: 37.5%; --drop-delay: 149ms"></span>
+                        <span style="--drop-x: 41%; --drop-delay: 286ms"></span>
+                        <span style="--drop-x: 44.5%; --drop-delay: 92ms"></span>
+                        <span style="--drop-x: 48%; --drop-delay: 229ms"></span>
+                        <span style="--drop-x: 51.5%; --drop-delay: 35ms"></span>
+                        <span style="--drop-x: 55%; --drop-delay: 172ms"></span>
+                        <span style="--drop-x: 58.5%; --drop-delay: 309ms"></span>
+                        <span style="--drop-x: 62%; --drop-delay: 115ms"></span>
+                        <span style="--drop-x: 65.5%; --drop-delay: 252ms"></span>
+                        <span style="--drop-x: 69%; --drop-delay: 58ms"></span>
+                        <span style="--drop-x: 72.5%; --drop-delay: 195ms"></span>
+                        <span style="--drop-x: 76%; --drop-delay: 1ms"></span>
+                        <span style="--drop-x: 79.5%; --drop-delay: 138ms"></span>
+                        <span style="--drop-x: 83%; --drop-delay: 275ms"></span>
+                        <span style="--drop-x: 86.5%; --drop-delay: 81ms"></span>
+                        <span style="--drop-x: 90%; --drop-delay: 218ms"></span>
+                        <span style="--drop-x: 93.5%; --drop-delay: 24ms"></span>
+                        <span style="--drop-x: 97%; --drop-delay: 161ms"></span>
+                    </div>
+                    <div class="game-draw" aria-hidden="true">
+                        <span class="game-draw-round"></span>
+                    </div>
+
+                    <div class="game-result game-panel" aria-live="polite" hidden>
+                        <div class="game-result-choice" data-result="player">
+                            <div class="game-result-icon"></div>
+                            <div class="game-result-label">
+                                <img class="game-result-avatar" src="public/img/icons/player.svg" alt="Игрок">
+                                <span class="game-result-name"></span>
+                            </div>
+                        </div>
+                        <div class="game-result-summary">
+                            <p class="round-outcome" tabindex="-1"></p>
+                        </div>
+                        <div class="game-result-choice" data-result="computer">
+                            <div class="game-result-icon">
+                                <div class="game-result-thinking" role="img" aria-label="Компьютер думает">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                            <div class="game-result-label">
+                                <img class="game-result-avatar" src="public/img/icons/computer.svg" alt="Компьютер">
+                                <span class="game-result-name-container">
+                                    <span class="game-result-name"></span>
+                                </span>
+                            </div>
                         </div>
                     </div>
-                    <div class="game-result-label">
-                        <img class="game-result-avatar" src="public/img/icons/computer.svg" alt="Компьютер">
-                        <span class="game-result-name-container">
-                            <span class="game-result-name"></span>
-                        </span>
+
+                    <div class="match-result game-panel" aria-live="polite" hidden>
+                        <p class="match-outcome" tabindex="-1"></p>
+                    </div>
+                </div>
+
+                <div class="game-points">
+                    <div class="counter-points">
+                        <div class="counter-img">
+                            <img class="player-icon has-tooltip" data-tooltip="Игрок" src="public/img/icons/player.svg" alt="Игрок">
+                        </div>
+                        <div class="counter-num">
+                            <p data-score="player">0</p>
+                        </div>
+                        <div class="counter-back"></div>
+                    </div>
+                    <div class="counter-points">
+                        <div class="counter-img">
+                            <img class="computer-icon has-tooltip" data-tooltip="Компьютер" src="public/img/icons/computer.svg" alt="Компьютер">
+                        </div>
+                        <div class="counter-num">
+                            <p data-score="computer">0</p>
+                        </div>
+                        <div class="counter-back"></div>
                     </div>
                 </div>
             </div>
 
-            <div class="match-result game-panel" aria-live="polite" hidden>
-                <p class="match-outcome" tabindex="-1"></p>
-            </div>
-
-            <div class="game-points">
-                <div class="counter-points">
-                    <div class="counter-img">
-                        <img class="player-icon has-tooltip" data-tooltip="Игрок" src="public/img/icons/player.svg" alt="Игрок">
-                    </div>
-                    <div class="counter-num">
-                        <p data-score="player">0</p>
-                    </div>
-                    <div class="counter-back"></div>
-                </div>
-                <div class="counter-points">
-                    <div class="counter-img">
-                        <img class="computer-icon has-tooltip" data-tooltip="Компьютер" src="public/img/icons/computer.svg" alt="Компьютер">
-                    </div>
-                    <div class="counter-num">
-                        <p data-score="computer">0</p>
-                    </div>
-                    <div class="counter-back"></div>
-                </div>
-            </div>
-        </div>
-
-        <dialog class="game-rules-dialog" aria-labelledby="game-rules-title">
-            <header class="game-rules-header">
+            <section class="game-rules-screen" id="game-rules" aria-labelledby="game-rules-title" inert>
                 <h2 id="game-rules-title">Правила игры</h2>
-                <form method="dialog">
-                    <button class="button game-rules-close" type="submit" aria-label="Закрыть правила игры" autofocus></button>
-                </form>
-            </header>
-            <p>Камень бьёт ножницы, ножницы режут бумагу, бумага накрывает камень.</p>
-            <p>Матч длится пять раундов. За победу в раунде начисляется одно очко. При ничьей раунд засчитывается, а счёт остаётся прежним.</p>
-            <p>Матч выигрывает тот, у кого больше очков. При равном счёте объявляется ничья.</p>
-        </dialog>
+                <p>Камень бьёт ножницы, ножницы режут бумагу, бумага накрывает камень.</p>
+                <p>Матч длится пять раундов. За победу в раунде начисляется одно очко. При ничьей раунд засчитывается, а счёт остаётся прежним.</p>
+                <p>Матч выигрывает тот, у кого больше очков. При равном счёте объявляется ничья.</p>
+            </section>
+        </div>
     </main>
 
     <footer>

@@ -35,13 +35,16 @@ function initChoices() {
     const playerPoints = document.querySelector('[data-score="player"]');
     const computerPoints = document.querySelector('[data-score="computer"]');
     const newGameButton = document.querySelector(".new-game");
-    const [newGameLabel, nextRoundLabel] = newGameButton.children;
+    const [newGameLabel, nextRoundLabel, backLabel] = newGameButton.children;
     const rulesButton = document.querySelector(".game-rules");
-    const rulesDialog = document.querySelector(".game-rules-dialog");
+    const gameContent = gameArea.querySelector(".game-content");
+    const rulesScreen = gameArea.querySelector(".game-rules-screen");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let game = createGame();
     let lastRound;
     let isChoosing = false;
+    let gameActionLabel = newGameLabel;
+    let gameActionDisabled = false;
 
     const matchDrawBounds = new Map();
     const matchDrawSigns = Array.from({ length: 8 }, () => {
@@ -59,10 +62,9 @@ function initChoices() {
         });
 
         choice.addEventListener("click", async event => {
-            if (isChoosing || choicePanel.hidden) return;
+            if (isChoosing || choicePanel.hidden || gameContent.inert) return;
             isChoosing = true;
-            newGameButton.disabled = true;
-            showNextRoundLabel(true);
+            setGameAction(nextRoundLabel, true);
             renderChoice(resultPlayer, choice);
 
             if (!reducedMotion.matches) await animateChoice(choice, event);
@@ -98,7 +100,7 @@ function initChoices() {
             gameArea.dataset.roundWinner = lastRound.roundWinner;
 
             const matchFinished = lastRound.matchWinner !== null;
-            showNextRoundLabel(!matchFinished);
+            if (matchFinished) setGameAction(newGameLabel, true);
 
             if (moveFocus && (document.activeElement === document.body
                 || choicePanel.contains(document.activeElement))) {
@@ -109,15 +111,20 @@ function initChoices() {
                 await new Promise(resolve => setTimeout(resolve, matchResultDelay));
                 await showMatchResult(lastRound.matchWinner);
             }
-            newGameButton.disabled = false;
+            setGameAction(gameActionLabel, false);
         });
     });
 
     newGameButton.addEventListener("click", () => {
-        if (!lastRound || lastRound.matchWinner) startNewGame();
+        if (!rulesScreen.inert) setRulesOpen(false);
+        else if (!lastRound || lastRound.matchWinner) startNewGame();
         else showChoices(lastRound.round + 1);
     });
-    rulesButton.addEventListener("click", () => rulesDialog.showModal());
+    rulesButton.addEventListener("click", () => setRulesOpen(true));
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !rulesScreen.inert) setRulesOpen(false);
+    });
+
     drawLayer.addEventListener("animationiteration", event => {
         if (gameArea.dataset.matchWinner === "draw"
             && event.animationName === "draw-equal-sign" && event.pseudoElement === "::before") {
@@ -128,9 +135,39 @@ function initChoices() {
         if (gameArea.dataset.matchWinner === "draw") layoutMatchDrawSigns();
     });
 
-    function showNextRoundLabel(show) {
-        newGameLabel.setAttribute("aria-hidden", String(show));
-        nextRoundLabel.setAttribute("aria-hidden", String(!show));
+    function setGameAction(label, disabled) {
+        gameActionLabel = label;
+        gameActionDisabled = disabled;
+        renderGameButton();
+    }
+
+    function renderGameButton() {
+        const activeLabel = rulesScreen.inert ? gameActionLabel : backLabel;
+        newGameButton.disabled = rulesScreen.inert && gameActionDisabled;
+        for (const label of newGameButton.children) {
+            label.setAttribute("aria-hidden", String(label !== activeLabel));
+        }
+    }
+
+    function setRulesOpen(open) {
+        const incoming = open ? rulesScreen : gameContent;
+        const outgoing = open ? gameContent : rulesScreen;
+        outgoing.inert = true;
+        incoming.inert = false;
+        rulesButton.disabled = open;
+        rulesButton.setAttribute("aria-expanded", String(open));
+        renderGameButton();
+
+        if (!reducedMotion.matches) {
+            const timing = { duration: 500, easing: "ease" };
+            outgoing.animate({
+                translate: ["0", "-100%"],
+                visibility: ["visible", "visible"]
+            }, timing);
+            incoming.animate({ translate: ["100%", "0"] }, timing);
+        }
+        const focusTarget = open ? newGameButton : rulesButton;
+        focusTarget.focus({ preventScroll: true });
     }
 
     async function animateComputerThinking() {
@@ -166,7 +203,7 @@ function initChoices() {
         matchOutcome.textContent = matchMessages[winner];
         showPanel(matchResult);
         const startScale = 1.35;
-        const gameLeft = gameArea.getBoundingClientRect().left;
+        const gameLeft = gameContent.getBoundingClientRect().left;
         const { right, width } = matchOutcome.getBoundingClientRect();
         const scaledRight = right + (startScale - 1) * width / 2;
         matchResult.style.setProperty("--match-outcome-start-x", `${gameLeft - scaledRight - 1}px`);
@@ -219,7 +256,7 @@ function initChoices() {
                 sign.style.setProperty("--draw-x", `${left + width / 2}px`);
                 sign.style.setProperty("--draw-y", `${top + height / 2}px`);
                 sign.style.setProperty("--draw-scale", String(scale));
-                sign.style.visibility = "visible";
+                sign.style.visibility = "";
                 return;
             }
         }
@@ -292,10 +329,11 @@ function initChoices() {
         resetChoiceCircle();
         updateCounter(roundNumber, round);
         switchPanels(matchResult.hidden ? result : matchResult, choicePanel);
-        showNextRoundLabel(true);
-        newGameButton.disabled = true;
+        setGameAction(nextRoundLabel, true);
         isChoosing = false;
-        choices[0].focus({ preventScroll: true });
+        if (document.activeElement === document.body || document.activeElement === newGameButton) {
+            choices[0].focus({ preventScroll: true });
+        }
     }
 
     function updateScore(playerScore, computerScore) {

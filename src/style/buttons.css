@@ -39,7 +39,7 @@ a.button-footer, .button, a.game-choice-label {
     opacity: 0;
 }
 
-.new-game:disabled {
+.button:disabled {
     background-color: var(--medium-color);
     cursor: inherit;
 }
