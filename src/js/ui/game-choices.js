@@ -290,7 +290,7 @@ function initChoices() {
             choice.classList.remove("is-lowered", "is-selected");
         });
         resetChoiceCircle();
-        roundNumber.textContent = round;
+        updateCounter(roundNumber, round);
         switchPanels(matchResult.hidden ? result : matchResult, choicePanel);
         showNextRoundLabel(true);
         newGameButton.disabled = true;
@@ -299,8 +299,28 @@ function initChoices() {
     }
 
     function updateScore(playerScore, computerScore) {
-        playerPoints.textContent = playerScore;
-        computerPoints.textContent = computerScore;
+        updateCounter(playerPoints, playerScore);
+        updateCounter(computerPoints, computerScore);
+    }
+
+    async function updateCounter(counter, value) {
+        const previousValue = counter.textContent;
+        if (previousValue === String(value)) return;
+
+        counter.textContent = value;
+        if (reducedMotion.matches) return;
+
+        const previous = document.createElement("span");
+        previous.textContent = previousValue;
+        previous.setAttribute("aria-hidden", "true");
+        counter.before(previous);
+
+        const timing = { duration: 500, easing: "ease" };
+        await Promise.allSettled([
+            previous.animate({ transform: ["translateY(0)", "translateY(-100%)"] }, timing).finished,
+            counter.animate({ transform: ["translateY(100%)", "translateY(0)"] }, timing).finished
+        ]);
+        previous.remove();
     }
 
     function switchPanels(previous, next) {

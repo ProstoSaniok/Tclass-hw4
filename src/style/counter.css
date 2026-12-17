@@ -33,9 +33,9 @@ div.counter-img {
 }
 
 div.counter-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-grid;
+    grid-template: 100% / 100%;
+    overflow: clip;
 
     background-color: var(--accent-color);
 
@@ -45,6 +45,12 @@ div.counter-num {
     aspect-ratio: 1 / 1;
 
     border-top-right-radius: var(--control-border);
+}
+
+.counter-num > * {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
 }
 
 div.counter-back {
