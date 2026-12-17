@@ -17,6 +17,7 @@ function initChoices() {
 
     const choices = Array.from(document.querySelectorAll(".game-choice"));
     const choicePanel = document.querySelector(".game-choices");
+    const resultLayer = document.querySelector(".game-results");
     const result = document.querySelector(".game-result");
     const gameArea = result.closest(".game");
     const drawLayer = gameArea.querySelector(".game-draw");
@@ -32,6 +33,7 @@ function initChoices() {
     const matchResult = document.querySelector(".match-result");
     const matchOutcome = matchResult.querySelector(".match-outcome");
     const roundNumber = document.querySelector("[data-round-number]");
+    const roundBanner = gameArea.querySelector(".round-banner");
     const playerPoints = document.querySelector('[data-score="player"]');
     const computerPoints = document.querySelector('[data-score="computer"]');
     const newGameButton = document.querySelector(".new-game");
@@ -191,12 +193,19 @@ function initChoices() {
         computerThinking.classList.remove("is-shrinking");
     }
 
-    async function showMatchResult(winner) {
+    async function slideResultsOut(panel) {
+        panel.inert = true;
+        resultLayer.classList.add("is-leaving");
+        const slide = resultLayer.getAnimations().find(animation => animation.animationName === "results-leave");
+        if (slide) await Promise.allSettled([slide.finished]);
+        hidePanel(panel);
         delete gameArea.dataset.roundWinner;
-        result.classList.add("is-leaving");
-        hidePanel(result);
-        await Promise.allSettled(result.getAnimations().map(animation => animation.finished));
-        result.classList.remove("is-leaving");
+        delete gameArea.dataset.matchWinner;
+        resultLayer.classList.remove("is-leaving");
+    }
+
+    async function showMatchResult(winner) {
+        await slideResultsOut(result);
 
         const moveFocus = result.contains(document.activeElement)
             || document.activeElement === document.body;
@@ -268,6 +277,10 @@ function initChoices() {
         if (event.detail === 0) drawChoiceCircle(choice);
         else drawChoiceCircle(choice, event.clientX, event.clientY);
 
+        const entering = choices.flatMap(card => card.getAnimations())
+            .filter(animation => animation.animationName === "choice-enter");
+        if (entering.length) await Promise.allSettled(entering.map(animation => animation.finished));
+
         const otherChoices = choices.filter(card => card !== choice);
         otherChoices.forEach(card => card.classList.add("is-lowered"));
         await Promise.all(otherChoices.map(waitForTransition));
@@ -319,17 +332,30 @@ function initChoices() {
         showChoices(1);
     }
 
-    function showChoices(round) {
-        delete gameArea.dataset.roundWinner;
-        delete gameArea.dataset.matchWinner;
-        matchDrawBounds.clear();
+    async function showRoundBanner(round) {
+        if (reducedMotion.matches) return;
+
+        roundBanner.textContent = `Раунд ${round}`;
+        roundBanner.hidden = false;
+        await Promise.allSettled(roundBanner.getAnimations().map(animation => animation.finished));
+        roundBanner.hidden = true;
+    }
+
+    async function showChoices(round) {
+        setGameAction(nextRoundLabel, true);
+        updateCounter(roundNumber, round);
         choices.forEach(choice => {
             choice.classList.remove("is-lowered", "is-selected");
         });
+        if (choicePanel.hidden) {
+            await Promise.all([
+                slideResultsOut(matchResult.hidden ? result : matchResult),
+                showRoundBanner(round)
+            ]);
+            showPanel(choicePanel);
+        }
+        matchDrawBounds.clear();
         resetChoiceCircle();
-        updateCounter(roundNumber, round);
-        switchPanels(matchResult.hidden ? result : matchResult, choicePanel);
-        setGameAction(nextRoundLabel, true);
         isChoosing = false;
         if (document.activeElement === document.body || document.activeElement === newGameButton) {
             choices[0].focus({ preventScroll: true });

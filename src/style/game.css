@@ -192,6 +192,10 @@ div.game {
         animation-iteration-count: infinite;
     }
 
+    div.game[data-match-winner="computer"] .game-rain > span:is(:nth-child(4n + 2), :nth-child(4n + 3)) {
+        display: none;
+    }
+
     .game-draw > span {
         --draw-width: clamp(50px, 7vw, 94px);
         --draw-stroke: calc(var(--draw-width) / 8);
@@ -289,10 +293,6 @@ div.game-points {
     display: grid;
     grid-area: 2 / 1;
     min-height: 0;
-    transition:
-        opacity var(--screen-transition-duration) ease,
-        translate var(--screen-transition-duration) ease,
-        display var(--screen-transition-duration) allow-discrete;
 }
 
 .game-results {
@@ -315,23 +315,67 @@ div.game-choices, div.game-result {
 
 .game-panel[hidden] {
     display: none;
-    opacity: 0;
-    translate: 0 -12px;
 }
 
-.game-choices[hidden] {
-    transition: none;
+.round-banner {
+    --banner-offset: calc(var(--game-height) / 2 + 50%);
+
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    translate: 0 -50%;
+    pointer-events: none;
+    text-align: center;
+    font-family: "TinkoffSans-Bold", sans-serif;
+    font-size: clamp(44px, 7vw, 96px);
+    line-height: clamp(120px, 14vw, 184px);
+    background-color: var(--accent-color);
 }
 
-.game-result.is-leaving[hidden] {
-    translate: 0 -40px;
-}
-
-@starting-style {
-    .game-panel:not(.game-result, .match-result, [hidden]) {
-        opacity: 0;
-        translate: 0 12px;
+@media (prefers-reduced-motion: no-preference) {
+    .round-banner {
+        animation: round-banner-pass 1.5s linear 100ms both;
     }
+
+    .game-choice {
+        --choice-delay: 80ms;
+        animation: choice-enter 500ms ease backwards;
+    }
+
+    .game-choice:nth-child(2) {
+        animation-delay: var(--choice-delay);
+    }
+
+    .game-choice:nth-child(3) {
+        animation-delay: calc(2 * var(--choice-delay));
+    }
+
+    .game-results.is-leaving {
+        animation: results-leave 500ms ease forwards;
+    }
+}
+
+@keyframes round-banner-pass {
+    0% {
+        translate: 0 calc(-50% + var(--banner-offset));
+        animation-timing-function: cubic-bezier(0.24, 0.47, 0.55, 0.923);
+    }
+    33.333% { translate: 0 calc(-50% + 32px); }
+    66.667% {
+        translate: 0 calc(-50% - 32px);
+        animation-timing-function: cubic-bezier(0.45, 0.077, 0.76, 0.53);
+    }
+    100% { translate: 0 calc(-50% - var(--banner-offset)); }
+}
+
+@keyframes choice-enter {
+    from { transform: translateY(var(--game-height)); }
+    to { transform: translateY(0); }
+}
+
+@keyframes results-leave {
+    from { transform: translateY(0); }
+    to { transform: translateY(-100%); }
 }
 
 div.game-choice, div.game-result-choice {

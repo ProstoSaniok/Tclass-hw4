@@ -95,6 +95,13 @@ const { drawChoiceCircle, resetChoiceCircle, initChoiceCircle } = (() => {
             }
         });
 
+        const choicePanel = document.querySelector(".game-choices");
+        choicePanel.addEventListener("animationend", event => {
+            if (event.animationName !== "choice-enter" || !circlesVisible) return;
+            hideCircles();
+            updateCircles();
+        });
+
         circleLabels.forEach(label => {
             label.addEventListener("animationend", event => {
                 if (event.animationName === "choice-circle-shrink") {
