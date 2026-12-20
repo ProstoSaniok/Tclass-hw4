@@ -28,7 +28,7 @@ div.game {
     display: grid;
     position: relative;
     isolation: isolate;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
     overflow: clip;
     min-height: 0;
     width: auto;
@@ -41,12 +41,18 @@ div.game {
     border-radius: var(--container-border);
 }
 
-.game-content, .game-rules-screen {
-    grid-area: 1 / 1;
-    padding: var(--container-padding);
+.game-content, .game-rules-screen, .new-game > span {
+    transition: translate var(--screen-transition-duration) ease,
+                visibility var(--screen-transition-duration);
 }
 
-.game-content[inert], .game-rules-screen[inert] {
+.game-content[inert], .game-action[aria-hidden="true"] {
+    translate: -100%;
+    visibility: hidden;
+}
+
+.game-rules-screen[inert], .back-to-game[aria-hidden="true"] {
+    translate: 100%;
     visibility: hidden;
 }
 
@@ -54,7 +60,9 @@ div.game {
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-area: 1 / 1 / -1 / 2;
+    grid-template-rows: subgrid;
+    padding: var(--container-padding);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -274,19 +282,20 @@ div.game-points, div.game-info-panel {
     z-index: 1;
 }
 
-div.game-info-panel {
+div.game-info-panel, .game > .counter {
     grid-area: 1 / 1;
     place-self: start;
-    margin: var(--container-padding);
+    margin: var(--container-padding) var(--container-padding) 0;
 }
 
-.game-content > .counter {
-    grid-area: 1 / 1;
+.game > .counter {
     justify-self: end;
+    z-index: 1;
 }
 
 div.game-points {
     grid-area: 3 / 1;
+    margin: 0 var(--container-padding) var(--container-padding);
 }
 
 .game-panel {
@@ -501,15 +510,15 @@ a.game-choice-label.is-rippling::before {
     }
 
     .game-info-panel .button {
-        padding-inline: 12px;
+        --control-padding: 12px;
         font-size: 16px;
     }
 
-    .game-content div.counter-label, .game-points div.counter-img {
+    .game div.counter-label, .game-points div.counter-img {
         width: 60px;
     }
 
-    .game-content .counter, .game-points .counter-points {
+    .game > .counter, .game-points .counter-points {
         font-size: 16px;
     }
 
@@ -524,15 +533,15 @@ a.game-choice-label.is-rippling::before {
 }
 
 @media (max-width: 460px), (761px <= width <= 1020px) {
-    .game-content > .counter {
+    .game > .counter {
         justify-self: start;
-        margin-top: calc(var(--control-height) + 12px);
+        margin-top: calc(var(--container-padding) + var(--control-height) + 12px);
     }
 }
 
 @media (max-width: 350px), (761px <= width <= 800px) {
     .game-info-panel .button {
-        padding-inline: 2vw;
+        --control-padding: 2vw;
     }
 }
 

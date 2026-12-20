@@ -36,23 +36,26 @@
         <div class="game">
             <div class="game-info-panel">
                 <button class="button new-game" type="button">
-                    <span>Новая игра</span>
-                    <span aria-hidden="true">Следующий раунд</span>
-                    <span aria-hidden="true">Обратно к игре</span>
+                    <span class="game-action">
+                        <span>Новая игра</span>
+                        <span aria-hidden="true">Следующий раунд</span>
+                    </span>
+                    <span class="back-to-game" aria-hidden="true">Обратно к игре</span>
                 </button>
                 <button class="button game-rules" type="button" aria-controls="game-rules" aria-expanded="false">Правила игры</button>
             </div>
 
-            <div class="game-content">
-                <div class="counter">
-                    <div class="counter-label">
-                        <p>Раунд</p>
-                    </div>
-                    <div class="counter-num">
-                        <p data-round-number>1</p>
-                    </div>
-                    <div class="counter-back"></div>
+            <div class="counter">
+                <div class="counter-label">
+                    <p>Раунд</p>
                 </div>
+                <div class="counter-num">
+                    <p data-round-number>1</p>
+                </div>
+                <div class="counter-back"></div>
+            </div>
+
+            <div class="game-content">
                 <div class="round-banner" aria-hidden="true" hidden></div>
                 <div class="game-choices game-panel">
                     <div class="game-choice" data-choice="rock" role="button" tabindex="0">
@@ -145,27 +148,6 @@
                         <p class="match-outcome" tabindex="-1"></p>
                     </div>
                 </div>
-
-                <div class="game-points">
-                    <div class="counter-points">
-                        <div class="counter-img">
-                            <img class="player-icon has-tooltip" data-tooltip="Игрок" src="public/img/icons/player.svg" alt="Игрок">
-                        </div>
-                        <div class="counter-num">
-                            <p data-score="player">0</p>
-                        </div>
-                        <div class="counter-back"></div>
-                    </div>
-                    <div class="counter-points">
-                        <div class="counter-img">
-                            <img class="computer-icon has-tooltip" data-tooltip="Компьютер" src="public/img/icons/computer.svg" alt="Компьютер">
-                        </div>
-                        <div class="counter-num">
-                            <p data-score="computer">0</p>
-                        </div>
-                        <div class="counter-back"></div>
-                    </div>
-                </div>
             </div>
 
             <section class="game-rules-screen" id="game-rules" aria-labelledby="game-rules-title" inert>
@@ -174,6 +156,27 @@
                 <p>Матч длится пять раундов. За победу в раунде начисляется одно очко. При ничьей раунд засчитывается, а счёт остаётся прежним.</p>
                 <p>Матч выигрывает тот, у кого больше очков. При равном счёте объявляется ничья.</p>
             </section>
+
+            <div class="game-points">
+                <div class="counter-points">
+                    <div class="counter-img">
+                        <img class="player-icon has-tooltip" data-tooltip="Игрок" src="public/img/icons/player.svg" alt="Игрок">
+                    </div>
+                    <div class="counter-num">
+                        <p data-score="player">0</p>
+                    </div>
+                    <div class="counter-back"></div>
+                </div>
+                <div class="counter-points">
+                    <div class="counter-img">
+                        <img class="computer-icon has-tooltip" data-tooltip="Компьютер" src="public/img/icons/computer.svg" alt="Компьютер">
+                    </div>
+                    <div class="counter-num">
+                        <p data-score="computer">0</p>
+                    </div>
+                    <div class="counter-back"></div>
+                </div>
+            </div>
         </div>
     </main>
 

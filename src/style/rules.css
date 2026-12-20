@@ -1,10 +1,11 @@
 .game-rules-screen {
     display: grid;
+    grid-area: 2 / 1;
     grid-template-columns: minmax(0, 740px);
     justify-content: center;
     align-content: safe center;
     gap: clamp(16px, 2vw, 24px);
-    margin-top: calc(var(--control-height) + var(--container-padding));
+    padding: var(--container-padding);
     overflow-y: auto;
     font-size: clamp(17px, 2vw, 24px);
     line-height: 1.4;

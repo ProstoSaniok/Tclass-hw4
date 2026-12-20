@@ -14,7 +14,7 @@
     --container-border: 40px;
     --control-border: 30px;
     --container-padding: 20px;
-    --screen-transition-duration: 240ms;
+    --screen-transition-duration: 500ms;
 }
 
 @media (max-width: 760px) {

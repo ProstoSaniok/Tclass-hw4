@@ -26,17 +26,32 @@ a.button-footer, .button, a.game-choice-label {
     background-color: var(--dark-accent-color);
 }
 
-.new-game {
+.new-game, .game-action {
     display: inline-grid;
+    align-items: center;
+}
+
+.new-game {
+    overflow: clip;
+    padding-inline: 0;
 }
 
 .new-game > span {
-    grid-area: 1 / 1;
-    transition: opacity var(--screen-transition-duration) ease;
+    padding-inline: var(--control-padding);
 }
 
-.new-game > span[aria-hidden="true"] {
+.new-game > span, .game-action > span {
+    grid-area: 1 / 1;
+}
+
+.game-action > span[aria-hidden="true"] {
     opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .game-action > span {
+        transition: opacity 240ms ease;
+    }
 }
 
 .button:disabled {

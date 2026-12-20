@@ -37,7 +37,8 @@ function initChoices() {
     const playerPoints = document.querySelector('[data-score="player"]');
     const computerPoints = document.querySelector('[data-score="computer"]');
     const newGameButton = document.querySelector(".new-game");
-    const [newGameLabel, nextRoundLabel, backLabel] = newGameButton.children;
+    const [gameAction, backLabel] = newGameButton.children;
+    const [newGameLabel, nextRoundLabel] = gameAction.children;
     const rulesButton = document.querySelector(".game-rules");
     const gameContent = gameArea.querySelector(".game-content");
     const rulesScreen = gameArea.querySelector(".game-rules-screen");
@@ -45,7 +46,6 @@ function initChoices() {
     let game = createGame();
     let lastRound;
     let isChoosing = false;
-    let gameActionLabel = newGameLabel;
     let gameActionDisabled = false;
 
     const matchDrawBounds = new Map();
@@ -113,7 +113,7 @@ function initChoices() {
                 await new Promise(resolve => setTimeout(resolve, matchResultDelay));
                 await showMatchResult(lastRound.matchWinner);
             }
-            setGameAction(gameActionLabel, false);
+            setGameAction(matchFinished ? newGameLabel : nextRoundLabel, false);
         });
     });
 
@@ -138,36 +138,22 @@ function initChoices() {
     });
 
     function setGameAction(label, disabled) {
-        gameActionLabel = label;
         gameActionDisabled = disabled;
-        renderGameButton();
-    }
-
-    function renderGameButton() {
-        const activeLabel = rulesScreen.inert ? gameActionLabel : backLabel;
-        newGameButton.disabled = rulesScreen.inert && gameActionDisabled;
-        for (const label of newGameButton.children) {
-            label.setAttribute("aria-hidden", String(label !== activeLabel));
+        newGameButton.disabled = rulesScreen.inert && disabled;
+        for (const action of gameAction.children) {
+            action.setAttribute("aria-hidden", String(action !== label));
         }
     }
 
     function setRulesOpen(open) {
-        const incoming = open ? rulesScreen : gameContent;
-        const outgoing = open ? gameContent : rulesScreen;
-        outgoing.inert = true;
-        incoming.inert = false;
+        gameContent.inert = open;
+        rulesScreen.inert = !open;
         rulesButton.disabled = open;
         rulesButton.setAttribute("aria-expanded", String(open));
-        renderGameButton();
+        newGameButton.disabled = !open && gameActionDisabled;
+        gameAction.setAttribute("aria-hidden", String(open));
+        backLabel.setAttribute("aria-hidden", String(!open));
 
-        if (!reducedMotion.matches) {
-            const timing = { duration: 500, easing: "ease" };
-            outgoing.animate({
-                translate: ["0", "-100%"],
-                visibility: ["visible", "visible"]
-            }, timing);
-            incoming.animate({ translate: ["100%", "0"] }, timing);
-        }
         const focusTarget = open ? newGameButton : rulesButton;
         focusTarget.focus({ preventScroll: true });
     }
