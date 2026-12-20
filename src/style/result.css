@@ -1,4 +1,10 @@
-.game-result-choice {
+@property --match-enter-progress {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+}
+
+.game-choice.is-selected, .game-result-choice {
     position: relative;
     border-radius: 0 0 var(--control-border) var(--control-border);
     overflow: hidden;
@@ -33,8 +39,56 @@
     padding-inline: var(--name-inset) 38%;
 }
 
+.game-result-name-container {
+    flex: 1;
+    overflow: hidden;
+}
+
+.game-result-name-container .game-result-name {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
 [data-result="computer"] .game-result-avatar {
     inset-inline: auto 2.75%;
+}
+
+.game-result-thinking {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(4px, 0.8vw, 12px);
+    height: 100%;
+}
+
+.game-result-thinking span {
+    width: clamp(8px, 1.4vw, 22px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: var(--dark-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .game-result-thinking span {
+        animation: computer-thinking-pulse 500ms ease-in-out infinite alternate;
+    }
+
+    .game-result-thinking span:nth-child(2) {
+        animation-delay: -160ms;
+    }
+
+    .game-result-thinking span:nth-child(3) {
+        animation-delay: -320ms;
+    }
+
+    .game-result-thinking.is-shrinking span {
+        animation-play-state: paused;
+    }
+}
+
+@keyframes computer-thinking-pulse {
+    from { transform: scale(0.55); }
+    to { transform: scale(1); }
 }
 
 .game-result-summary {
@@ -45,10 +99,15 @@
     text-align: center;
     overflow-wrap: anywhere;
     font-family: "TinkoffSans-Medium", sans-serif;
-    font-size: clamp(18px, 3.2vw, 38px);
+    font-size: clamp(18px, 3.2vw, 32px);
+}
+
+.round-outcome {
+    transform-origin: center top;
 }
 
 .match-result {
+    position: relative;
     place-items: center;
     text-align: center;
 }
@@ -59,9 +118,39 @@
     text-wrap: balance;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .game[data-round-winner] .round-outcome {
+        animation: round-outcome-enter 500ms ease;
+    }
+
+    .game[data-match-winner] .match-result {
+        --match-enter-remaining: calc(1 - var(--match-enter-progress));
+        --match-outcome-x: calc(var(--match-outcome-start-x) * var(--match-enter-remaining));
+
+        animation: match-outcome-enter 500ms ease;
+    }
+
+    .game[data-match-winner] .match-outcome {
+        transform: translateX(var(--match-outcome-x))
+            scale(calc(1 + (var(--match-outcome-start-scale) - 1) * var(--match-enter-remaining)));
+    }
+}
+
+@keyframes round-outcome-enter {
+    from {
+        transform: translateY(var(--outcome-start-y)) scale(var(--outcome-start-scale));
+    }
+    to { transform: translateY(0) scale(1); }
+}
+
+@keyframes match-outcome-enter {
+    from { --match-enter-progress: 0; }
+    to { --match-enter-progress: 1; }
+}
+
 @media (max-width: 760px) {
-    .game-result-choice .game-result-label {
-        justify-content: center;
+    .game-result-choice .game-result-label,
+    .game-choice.is-selected .game-result-label {
         padding-inline: 4px;
         font-size: clamp(14px, 3vw, 25px);
     }

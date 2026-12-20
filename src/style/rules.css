@@ -1,59 +1,17 @@
-.game-rules-dialog {
-    box-sizing: border-box;
-    width: min(560px, calc(100% - 24px));
-    max-height: calc(100% - 24px);
-    margin: auto;
-    padding: clamp(20px, 5vw, 40px);
-    border: 0;
-    border-radius: var(--container-border);
-    background-color: var(--light-color);
-    color: var(--text-color);
-    font-size: clamp(16px, 3vw, 20px);
-    opacity: 0;
-    translate: 0 12px;
-    transition:
-        opacity var(--screen-transition-duration) ease,
-        translate var(--screen-transition-duration) ease,
-        display var(--screen-transition-duration) allow-discrete,
-        overlay var(--screen-transition-duration) allow-discrete;
+.game-rules-screen {
+    display: grid;
+    grid-area: 2 / 1;
+    grid-template-columns: minmax(0, 740px);
+    justify-content: center;
+    align-content: safe center;
+    gap: clamp(16px, 2vw, 24px);
+    padding: var(--container-padding);
+    overflow-y: auto;
+    font-size: clamp(17px, 2vw, 24px);
+    line-height: 1.4;
 }
 
-.game-rules-dialog[open] {
-    opacity: 1;
-    translate: none;
-}
-
-.game-rules-dialog::backdrop {
-    background-color: rgb(0 0 0 / 0%);
-    transition:
-        background-color var(--screen-transition-duration) ease,
-        display var(--screen-transition-duration) allow-discrete,
-        overlay var(--screen-transition-duration) allow-discrete;
-}
-
-.game-rules-dialog[open]::backdrop {
-    background-color: rgb(0 0 0 / 40%);
-}
-
-@starting-style {
-    .game-rules-dialog[open] {
-        opacity: 0;
-        translate: 0 12px;
-    }
-
-    .game-rules-dialog[open]::backdrop {
-        background-color: rgb(0 0 0 / 0%);
-    }
-}
-
-.game-rules-dialog h2 {
+.game-rules-screen h2 {
     font-family: "TinkoffSans-Bold", sans-serif;
-}
-
-.game-rules-dialog p {
-    margin-top: 12px;
-}
-
-.game-rules-dialog form {
-    margin-top: 20px;
+    font-size: clamp(26px, 4vw, 44px);
 }

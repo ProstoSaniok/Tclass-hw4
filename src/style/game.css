@@ -1,46 +1,318 @@
+@property --victory-ray-spread {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --victory-ray-scale {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
+@property --victory-ray-rotation {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --match-draw-width {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 36px;
+}
+
 div.game {
+    --game-height: 660px;
+
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    overflow: clip;
     min-height: 0;
     width: auto;
-    height: 660px;
+    height: var(--game-height);
     flex-shrink: 0;
     box-sizing: border-box;
 
     background-color: var(--light-color);
 
     border-radius: var(--container-border);
+}
+
+.game-content, .game-rules-screen, .new-game > span {
+    transition: translate var(--screen-transition-duration) ease,
+                visibility var(--screen-transition-duration);
+}
+
+.game-content[inert], .game-action[aria-hidden="true"] {
+    translate: -100%;
+    visibility: hidden;
+}
+
+.game-rules-screen[inert], .back-to-game[aria-hidden="true"] {
+    translate: 100%;
+    visibility: hidden;
+}
+
+.game-content {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-area: 1 / 1 / -1 / 2;
+    grid-template-rows: subgrid;
     padding: var(--container-padding);
 }
 
-div.game-info, div.game-points, div.game-info-panel {
+@media (prefers-reduced-motion: no-preference) {
+    div.game[data-round-winner="player"] .game-results::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+
+        --ray-center: calc(clamp(0deg, var(--victory-ray-spread), 7deg) * var(--victory-ray-scale));
+        --ray-inner: calc(clamp(0deg, var(--victory-ray-spread) - 2deg, 6deg) * var(--victory-ray-scale));
+        --ray-middle: calc(clamp(0deg, var(--victory-ray-spread) - 4deg, 5deg) * var(--victory-ray-scale));
+        --ray-outer: calc(clamp(0deg, var(--victory-ray-spread) - 6deg, 4.5deg) * var(--victory-ray-scale));
+        --ray-edge: calc(clamp(0deg, var(--victory-ray-spread) - 8deg, 4deg) * var(--victory-ray-scale));
+
+        background: conic-gradient(
+            from -90deg at 50% 100%,
+            transparent 0deg calc(18deg - var(--ray-edge)),
+            var(--accent-color) calc(18deg - var(--ray-edge)) calc(18deg + var(--ray-edge)),
+            transparent calc(18deg + var(--ray-edge)) calc(36deg - var(--ray-outer)),
+            var(--accent-color) calc(36deg - var(--ray-outer)) calc(36deg + var(--ray-outer)),
+            transparent calc(36deg + var(--ray-outer)) calc(54deg - var(--ray-middle)),
+            var(--accent-color) calc(54deg - var(--ray-middle)) calc(54deg + var(--ray-middle)),
+            transparent calc(54deg + var(--ray-middle)) calc(72deg - var(--ray-inner)),
+            var(--accent-color) calc(72deg - var(--ray-inner)) calc(72deg + var(--ray-inner)),
+            transparent calc(72deg + var(--ray-inner)) calc(90deg - var(--ray-center)),
+            var(--accent-color) calc(90deg - var(--ray-center)) calc(90deg + var(--ray-center)),
+            transparent calc(90deg + var(--ray-center)) calc(108deg - var(--ray-inner)),
+            var(--accent-color) calc(108deg - var(--ray-inner)) calc(108deg + var(--ray-inner)),
+            transparent calc(108deg + var(--ray-inner)) calc(126deg - var(--ray-middle)),
+            var(--accent-color) calc(126deg - var(--ray-middle)) calc(126deg + var(--ray-middle)),
+            transparent calc(126deg + var(--ray-middle)) calc(144deg - var(--ray-outer)),
+            var(--accent-color) calc(144deg - var(--ray-outer)) calc(144deg + var(--ray-outer)),
+            transparent calc(144deg + var(--ray-outer)) calc(162deg - var(--ray-edge)),
+            var(--accent-color) calc(162deg - var(--ray-edge)) calc(162deg + var(--ray-edge)),
+            transparent calc(162deg + var(--ray-edge)) 360deg
+        );
+        animation: round-victory-rays 1400ms ease-in-out;
+    }
+
+    div.game[data-match-winner="player"] .match-result::before {
+        content: "";
+        position: absolute;
+        inset: -100%;
+        z-index: -1;
+        pointer-events: none;
+        background: repeating-conic-gradient(
+            from var(--victory-ray-rotation) at 50% 50%,
+            var(--accent-color) 0deg 10deg,
+            transparent 10deg 30deg
+        );
+        transform: translateX(var(--match-outcome-x));
+        clip-path: circle(calc(75% * var(--match-enter-progress)) at 50% 50%);
+        animation: match-victory-rays 18s linear infinite;
+    }
+}
+
+@keyframes round-victory-rays {
+    0% {
+        --victory-ray-spread: 0deg;
+        --victory-ray-scale: 1;
+    }
+    42% { --victory-ray-spread: 12deg; }
+    58% { --victory-ray-scale: 1; }
+    100% {
+        --victory-ray-spread: 12deg;
+        --victory-ray-scale: 0;
+    }
+}
+
+@keyframes match-victory-rays {
+    from { --victory-ray-rotation: 0deg; }
+    to { --victory-ray-rotation: 360deg; }
+}
+
+.game-rain, .game-draw {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.game-draw {
+    --match-draw-width: clamp(36px, 5.2vw, 75px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    div.game:is([data-round-winner="computer"], [data-match-winner="computer"]) .game-rain,
+    div.game:is([data-round-winner="draw"], [data-match-winner="draw"]) .game-draw {
+        display: block;
+    }
+
+    .game-rain > span {
+        --drop-width: clamp(12px, 1.8vw, 26px);
+
+        position: absolute;
+        inset-block: 0;
+        left: var(--drop-x);
+        width: var(--drop-width);
+        background: url("../../public/img/icons/drop.svg") top center / 100% auto no-repeat;
+        animation: rain-drop var(--drop-duration, 810ms) linear var(--drop-delay) both;
+    }
+
+    .game-rain > span:nth-child(3n + 1) {
+        --drop-width: clamp(9px, 1.3vw, 19px);
+    }
+
+    .game-rain > span:nth-child(3n + 2) {
+        --drop-width: clamp(14px, 2.2vw, 32px);
+    }
+
+    .game-rain > span:nth-child(6n + 1) {
+        --drop-duration: 370ms;
+    }
+
+    .game-rain > span:nth-child(6n + 2) {
+        --drop-duration: 960ms;
+    }
+
+    .game-rain > span:nth-child(6n + 3) {
+        --drop-duration: 610ms;
+    }
+
+    .game-rain > span:nth-child(6n + 4) {
+        --drop-duration: 1150ms;
+    }
+
+    .game-rain > span:nth-child(6n + 5) {
+        --drop-duration: 520ms;
+    }
+
+    div.game[data-match-winner="computer"] .game-rain > span {
+        animation-iteration-count: infinite;
+    }
+
+    div.game[data-match-winner="computer"] .game-rain > span:is(:nth-child(4n + 2), :nth-child(4n + 3)) {
+        display: none;
+    }
+
+    .game-draw > span {
+        --draw-width: clamp(50px, 7vw, 94px);
+        --draw-stroke: calc(var(--draw-width) / 8);
+
+        display: none;
+        position: absolute;
+        top: var(--draw-y, 64%);
+        left: var(--draw-x, 50%);
+    }
+
+    div.game[data-round-winner="draw"] .game-draw-round,
+    div.game[data-match-winner="draw"] .game-draw-match {
+        display: block;
+    }
+
+    .game-draw > .game-draw-match {
+        --draw-width: calc(var(--match-draw-width) * var(--draw-scale, 1));
+        --draw-repetitions: infinite;
+    }
+
+    .game-draw > span::before, .game-draw > span::after {
+        content: "";
+        position: absolute;
+        top: var(--draw-shift);
+        translate: 0 -50%;
+        border-radius: 999px;
+        background-color: var(--medium-dark-color);
+        animation: draw-equal-sign var(--draw-duration, 1400ms) ease-in-out
+            var(--draw-delay, 0ms) var(--draw-repetitions, 1) both;
+    }
+
+    .game-draw > span::before {
+        --draw-shift: calc(-1 * var(--draw-stroke));
+    }
+
+    .game-draw > span::after {
+        --draw-shift: var(--draw-stroke);
+    }
+}
+
+@keyframes rain-drop {
+    from { transform: translate(-50%, calc(-1.5 * var(--drop-width))); }
+    to { transform: translate(-50%, 100%); }
+}
+
+@keyframes draw-equal-sign {
+    0% {
+        left: calc(-0.5 * var(--draw-width));
+        width: 0;
+        height: 0;
+    }
+    12% {
+        width: var(--draw-stroke);
+        height: var(--draw-stroke);
+    }
+    38%, 62% {
+        left: calc(-0.5 * var(--draw-width));
+        width: var(--draw-width);
+    }
+    88% {
+        left: calc(0.5 * var(--draw-width) - var(--draw-stroke));
+        width: var(--draw-stroke);
+        height: var(--draw-stroke);
+    }
+    100% {
+        left: calc(0.5 * var(--draw-width));
+        width: 0;
+        height: 0;
+    }
+}
+
+div.game-points, div.game-info-panel {
     display: flex;
     align-items: center;
-}
-
-div.game-info {
-    grid-row: 1;
-    justify-content: space-between;
-}
-
-div.game-info-panel {
     gap: 20px;
+    z-index: 1;
+}
+
+div.game-info-panel, .game > .counter {
+    grid-area: 1 / 1;
+    place-self: start;
+    margin: var(--container-padding) var(--container-padding) 0;
+}
+
+.game > .counter {
+    justify-self: end;
+    z-index: 1;
 }
 
 div.game-points {
-    grid-row: 3;
-    gap: 20px;
+    grid-area: 3 / 1;
+    margin: 0 var(--container-padding) var(--container-padding);
 }
 
 .game-panel {
     display: grid;
     grid-area: 2 / 1;
     min-height: 0;
-    transition:
-        opacity var(--screen-transition-duration) ease,
-        translate var(--screen-transition-duration) ease,
-        display var(--screen-transition-duration) allow-discrete;
+}
+
+.game-results {
+    position: relative;
+    z-index: -1;
+    display: grid;
+    grid-area: 1 / 1 / -1 / 2;
+    grid-template-rows: subgrid;
+    margin: calc(-1 * var(--container-padding));
+    padding: var(--container-padding);
+    overflow: clip;
 }
 
 div.game-choices, div.game-result {
@@ -52,19 +324,67 @@ div.game-choices, div.game-result {
 
 .game-panel[hidden] {
     display: none;
-    opacity: 0;
-    translate: 0 -12px;
 }
 
-.game-result.is-leaving[hidden] {
-    translate: 0 -40px;
+.round-banner {
+    --banner-offset: calc(var(--game-height) / 2 + 50%);
+
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    translate: 0 -50%;
+    pointer-events: none;
+    text-align: center;
+    font-family: "TinkoffSans-Bold", sans-serif;
+    font-size: clamp(44px, 7vw, 96px);
+    line-height: clamp(120px, 14vw, 184px);
+    background-color: var(--accent-color);
 }
 
-@starting-style {
-    .game-panel:not([hidden]) {
-        opacity: 0;
-        translate: 0 12px;
+@media (prefers-reduced-motion: no-preference) {
+    .round-banner {
+        animation: round-banner-pass 1.5s linear 100ms both;
     }
+
+    .game-choice {
+        --choice-delay: 80ms;
+        animation: choice-enter 500ms ease backwards;
+    }
+
+    .game-choice:nth-child(2) {
+        animation-delay: var(--choice-delay);
+    }
+
+    .game-choice:nth-child(3) {
+        animation-delay: calc(2 * var(--choice-delay));
+    }
+
+    .game-results.is-leaving {
+        animation: results-leave 500ms ease forwards;
+    }
+}
+
+@keyframes round-banner-pass {
+    0% {
+        translate: 0 calc(-50% + var(--banner-offset));
+        animation-timing-function: cubic-bezier(0.24, 0.47, 0.55, 0.923);
+    }
+    33.333% { translate: 0 calc(-50% + 32px); }
+    66.667% {
+        translate: 0 calc(-50% - 32px);
+        animation-timing-function: cubic-bezier(0.45, 0.077, 0.76, 0.53);
+    }
+    100% { translate: 0 calc(-50% - var(--banner-offset)); }
+}
+
+@keyframes choice-enter {
+    from { transform: translateY(var(--game-height)); }
+    to { transform: translateY(0); }
+}
+
+@keyframes results-leave {
+    from { transform: translateY(0); }
+    to { transform: translateY(-100%); }
 }
 
 div.game-choice, div.game-result-choice {
@@ -180,30 +500,25 @@ a.game-choice-label.is-rippling::before {
 
 @media (max-width: 760px) {
     div.game {
-        --container-padding: 12px;
         --control-height: 48px;
         --control-border: 24px;
     }
 
-    div.game-info {
-        flex-wrap: wrap;
-    }
-
-    div.game-info, div.game-info-panel, div.game-points,
+    div.game-info-panel, div.game-points,
     div.game-choices, div.game-result {
         gap: 12px;
     }
 
-    .game-info .button {
-        padding-inline: 12px;
+    .game-info-panel .button {
+        --control-padding: 12px;
         font-size: 16px;
     }
 
-    .game-info div.counter-label, .game-points div.counter-img {
+    .game div.counter-label, .game-points div.counter-img {
         width: 60px;
     }
 
-    .game-info .counter, .game-points .counter-points {
+    .game > .counter, .game-points .counter-points {
         font-size: 16px;
     }
 
@@ -214,6 +529,19 @@ a.game-choice-label.is-rippling::before {
     a.game-choice-label {
         padding-inline: 4px;
         font-size: clamp(14px, 3vw, 25px);
+    }
+}
+
+@media (max-width: 460px), (761px <= width <= 1020px) {
+    .game > .counter {
+        justify-self: start;
+        margin-top: calc(var(--container-padding) + var(--control-height) + 12px);
+    }
+}
+
+@media (max-width: 350px), (761px <= width <= 800px) {
+    .game-info-panel .button {
+        --control-padding: 2vw;
     }
 }
 
