@@ -14,6 +14,50 @@
   background-color: rgba(155, 155, 155, 0.3);
 }
 
+html {
+    --scrollbar-thumb-color: #9B9B9B;
+    --scrollbar-thumb-hover-color: #4D4D4D;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    html {
+        scrollbar-color: var(--scrollbar-thumb-color) var(--background-color);
+    }
+}
+
+@media (forced-colors: none) {
+    /* Ползунок наследует цвет, поскольку сам не поддерживает transition. */
+    html {
+        color: var(--scrollbar-thumb-color);
+    }
+
+    html.is-thumb-hovered {
+        color: var(--scrollbar-thumb-hover-color);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            transition: color 250ms ease-in-out;
+        }
+    }
+
+    html::-webkit-scrollbar {
+        width: 20px;
+        background-color: var(--background-color);
+    }
+
+    html::-webkit-scrollbar-button {
+        display: none;
+    }
+
+    html::-webkit-scrollbar-thumb {
+        background-color: currentColor;
+        background-clip: padding-box;
+        border: 5px solid transparent;
+        border-radius: var(--control-border);
+    }
+}
+
 body {
     background-color: var(--background-color);
     color: var(--text-color);

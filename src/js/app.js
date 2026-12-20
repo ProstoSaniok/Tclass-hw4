@@ -3,3 +3,4 @@
 initChoices();
 initChoiceCircle();
 initTooltip();
+initScrollbar();
